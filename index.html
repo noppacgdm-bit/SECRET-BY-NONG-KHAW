@@ -142,6 +142,18 @@ addEventListener("click",e=>{
   lanterns.push(lantern(e.clientX,e.clientY));
   if(lanterns.length>60) lanterns.shift();
 });
+// พลุตอนนับถอยหลังหมด
+let boomed = false;
+setInterval(() => {
+  if (boomed || Date.now() < target) return;
+  boomed = true;
+  let n = 0;
+  const show = setInterval(() => {
+    burst();
+    if (n % 3 === 0) burst();
+    if (++n >= 60) clearInterval(show);
+  }, 500);
+}, 500);
 </script>
 </body>
 </html>
