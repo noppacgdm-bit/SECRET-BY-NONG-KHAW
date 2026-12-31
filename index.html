@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Charm:wght@700&family=Mali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;font-family:Mali,sans-serif;color:#f6ecd9;text-align:center;
+ background:linear-gradient(#050818,#0f1a42 60%,#36315f) fixed}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;pointer-events:none}
+h1{font:700 clamp(2.1rem,10vw,3.6rem)/1.35 Charm,cursive;color:#ffd58a;text-shadow:0 0 24px #ff9d3c88}
+#count{font-size:.95rem;opacity:.85}
+#env{pointer-events:auto;position:relative;width:min(300px,82vw);aspect-ratio:3/2;border:0;border-radius:10px;cursor:pointer;background:#e9b96a;box-shadow:0 0 50px #ffab4a66;font:inherit}
+#env:before{content:"";position:absolute;inset:0;background:#f8d794;clip-path:polygon(0 0,100% 0,50% 62%)}
+#env span{position:absolute;left:50%;top:60%;translate:-50% -50%;width:88px;height:88px;border-radius:50%;background:#a3243b;display:grid;place-items:center}
+#env svg{width:78px}
+#release{display:block;margin:14px auto 0;border:0;background:none;cursor:pointer;font:600 .9rem Mali,sans-serif;color:#8a3b1f}
+.lamp{display:block;width:46px;height:60px;margin:0 auto 6px;border-radius:45% 45% 22% 22%;background:linear-gradient(#d9632d,#ffd271);box-shadow:0 0 28px #ff9b33}
+#release .lamp{animation:bob 2.4s ease-in-out infinite alternate}
+.fly{position:fixed;z-index:5;margin:0;pointer-events:none}
+@keyframes bob{to{transform:translateY(-8px)}}
+#letter{pointer-events:auto;display:none;width:min(380px,100%);background:#fdf6e7;color:#33264a;padding:28px 24px;border-radius:6px;text-align:left;box-shadow:0 0 60px #ffab4a66;line-height:1.9;animation:up 1s ease-out}
+#letter img{display:block;width:65%;margin:0 auto 18px;border:8px solid #fff;box-shadow:0 4px 14px #0004;rotate:-3deg}
+#msg{white-space:pre-line;margin:8px 0}
+#from{text-align:right;font-weight:600}
+@keyframes up{from{opacity:0;transform:translateY(80px)}}
+.open #env{display:none}.open #letter{display:block}
+small{opacity:.75}
+@media(prefers-reduced-motion:reduce){#letter,#release .lamp{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+  <h1>สุขสันต์ปีใหม่ 2570</h1>
+  <p id="count"></p>
+  <button id="env" aria-label="เปิดจดหมาย"><span><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff"><path d="M19 38 25 8 45 24ZM81 38 75 8 55 24Z"/><circle cx="50" cy="56" r="33"/><circle cx="22" cy="50" r="13"/><circle cx="78" cy="50" r="13"/><circle cx="23" cy="68" r="14"/><circle cx="77" cy="68" r="14"/><circle cx="37" cy="83" r="13"/><circle cx="63" cy="83" r="13"/><circle cx="50" cy="87" r="13"/><circle cx="35" cy="30" r="13"/><circle cx="65" cy="30" r="13"/><circle cx="50" cy="27" r="14"/></g><path fill="#f6b8bd" d="M25 29 27 17 36 24ZM75 29 73 17 64 24Z"/><g fill="#2b2233"><circle cx="38" cy="52" r="4.5"/><circle cx="62" cy="52" r="4.5"/><ellipse cx="50" cy="63" rx="5" ry="3.8"/></g><path d="M41 70q5 5 9-1q4 6 9 1" fill="none" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/><path d="M46 73q4 10 8 0Z" fill="#f07c8c"/></svg></span></button>
+  <article id="letter">
+    <img id="photo" alt="รูปของเรา">
+    <p id="to"></p><p id="msg"></p><p id="from"></p>
+    <button id="release"><span class="lamp"></span>แตะโคมเพื่อปล่อยพร้อมคำอธิษฐาน</button>
+  </article>
+  <small id="hint">แตะซองเพื่อเปิดจดหมาย</small>
+</main>
+<script>
+// ====== แก้ข้อความตรงนี้ ======
+const TO = "ถึง พี่…";
+const MSG = `สวัสดีปีใหม่นะครับพี่
+ขอบคุณสำหรับเรื่องดีๆ ตลอดปีที่ผ่านมา
+ปีนี้ขอให้พี่สุขภาพแข็งแรง ยิ้มได้บ่อยๆ
+คิดหวังอะไรก็ขอให้สมหวังนะครับ`;
+const FROM = "จาก …";
+const PHOTO = "photo.jpg"; // ไม่มีรูปก็ได้ ระบบจะซ่อนให้
+// =============================
+
+const $ = id => document.getElementById(id);
+$("to").textContent = TO; $("msg").textContent = MSG; $("from").textContent = FROM;
+$("photo").onerror = e => e.target.remove();
+$("photo").src = PHOTO;
+
+const target = new Date("2027-01-01T00:00:00+07:00");
+function tick(){
+  const s = Math.floor((target - Date.now())/1000);
+  $("count").textContent = s > 0
+    ? `อีก ${Math.floor(s/3600)} ชม. ${Math.floor(s/60)%60} นาที ${s%60} วินาที จะข้ามปี`
+    : "ปีใหม่มาถึงแล้ว ✨";
+}
+tick(); setInterval(tick,1000);
+
+const c = $("sky"), x = c.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let W,H,sparks=[];
+function size(){ const d=devicePixelRatio||1; W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0); }
+size(); addEventListener("resize",size);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const lantern=(px=rnd(0,W),py=rnd(0,H))=>({x:px,y:py,s:rnd(.35,1),p:rnd(0,7)});
+const lanterns=Array.from({length:22},()=>lantern());
+const stars=Array.from({length:90},()=>[Math.random(),Math.random()*.8,rnd(.4,1.5)]);
+
+function drawLantern(l){
+  const w=26*l.s,h=36*l.s,px=l.x+Math.sin(l.p)*8;
+  x.save(); x.translate(px,l.y);
+  x.shadowColor="#ff9b33"; x.shadowBlur=30*l.s;
+  const g=x.createLinearGradient(0,-h/2,0,h/2);
+  g.addColorStop(0,"#c9542a"); g.addColorStop(1,"#ffd271");
+  x.fillStyle=g; x.globalAlpha=.55+l.s*.4;
+  x.beginPath();
+  x.moveTo(-w*.35,h/2); x.lineTo(-w/2,-h*.2);
+  x.quadraticCurveTo(0,-h*.75,w/2,-h*.2);
+  x.lineTo(w*.35,h/2); x.fill();
+  x.fillStyle="#fff4c2"; x.fillRect(-w*.15,h*.35,w*.3,h*.12);
+  x.restore();
+}
+function burst(){
+  const px=rnd(W*.15,W*.85),py=rnd(H*.1,H*.45),hue=rnd(0,360);
+  for(let i=0;i<50;i++){ const a=i/50*6.283,v=rnd(1,3.5);
+    sparks.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,hue}); }
+}
+function frame(){
+  x.clearRect(0,0,W,H);
+  x.fillStyle="#fff";
+  for(const [a,b,r] of stars) x.fillRect(a*W,b*H,r,r);
+  for(const l of lanterns){
+    if(!calm){ l.y-=.25+l.s*.45; l.p+=.012; }
+    if(l.y<-50){ l.y=H+50; l.x=rnd(0,W); }
+    drawLantern(l);
+  }
+  sparks=sparks.filter(p=>(p.life-=.012)>0);
+  for(const p of sparks){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.025; p.vx*=.985;
+    x.fillStyle=`hsla(${p.hue},95%,72%,${p.life})`; x.fillRect(p.x,p.y,3,3);
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+
+$("env").onclick = e => {
+  e.stopPropagation();
+  document.body.classList.add("open");
+  $("hint").textContent = "แตะท้องฟ้าเพื่อปล่อยโคมอธิษฐาน";
+  if(!calm) for(let i=0;i<6;i++) setTimeout(burst,i*450);
+};
+$("release").onclick = () => {
+  const r = $("release").firstElementChild.getBoundingClientRect();
+  const f = document.createElement("span");
+  f.className = "lamp fly";
+  f.style.left = r.left+"px"; f.style.top = r.top+"px";
+  document.body.append(f);
+  f.animate([{transform:"none",opacity:1},
+    {transform:`translate(${rnd(-70,70)}px,${-r.bottom-80}px) scale(.45)`,opacity:.8}],
+    {duration:calm?1:5000,easing:"ease-in",fill:"forwards"})
+    .onfinish = () => { f.remove(); burst(); };
+};
+addEventListener("click",e=>{
+  if(e.target.closest("#letter")) return;
+  lanterns.push(lantern(e.clientX,e.clientY));
+  if(lanterns.length>60) lanterns.shift();
+});
+</script>
+</body>
+</html>
