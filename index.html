@@ -223,5 +223,64 @@ addEventListener("click", () => {
   });
 })();
 </script>
+<script>
+// ฉากแหงนมองฟ้าหลังปล่อยโคม
+(() => {
+  const sky = document.createElement("div");
+  sky.style.cssText = "position:fixed;inset:0;z-index:8;overflow:hidden;background:linear-gradient(#01020a,#0b1238 65%,#2b2a5c);transform:translateY(-100%);visibility:hidden;transition:transform 3s ease-in-out,visibility 0s 3s;cursor:pointer";
+  sky.innerHTML = '<canvas></canvas><div style="position:absolute;top:9%;right:12%;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fffdf0,#f3e3ac);box-shadow:0 0 50px 14px #fff0b055"></div><p style="position:absolute;top:40%;left:20px;right:20px;font:700 2.1rem/1.6 Charm,cursive;color:#ffe8b8;text-shadow:0 0 18px #000,0 0 30px #ff9d3c;opacity:0;transition:opacity 2s">เราได้ยินคำอวยพร<br>ของคุณแล้ว ✨</p><small style="position:absolute;bottom:24px;left:0;right:0">แตะเพื่อกลับ</small>';
+  document.body.append(sky);
+  const cv = sky.querySelector("canvas"), k = cv.getContext("2d"), text = sky.querySelector("p");
+  const main = document.querySelector("main");
+  main.style.transition = "transform 3s ease-in-out";
+  let busy = false, timers = [];
+
+  function paint() {
+    const w = cv.width = innerWidth, h = cv.height = innerHeight;
+    const dot = (x, y, r, a) => { k.fillStyle = `rgba(235,235,255,${a})`; k.fillRect(x, y, r, r); };
+    for (let i = 0; i < 250; i++) dot(Math.random()*w, Math.random()*h, Math.random()*2, Math.random());
+    // ทางช้างเผือก
+    for (let i = 0; i < 1800; i++) {
+      const t = Math.random(), off = (Math.random() + Math.random() + Math.random() - 1.5) * w * .28;
+      const x = t * w * 1.2 - w * .1 + off * .6, y = h * (.9 - t * .8) + off;
+      dot(x, y, Math.random() * 1.6, Math.random() * .7);
+      if (i % 30 === 0) {
+        const g = k.createRadialGradient(x, y, 0, x, y, 55);
+        g.addColorStop(0, "rgba(150,130,230,.09)"); g.addColorStop(1, "rgba(150,130,230,0)");
+        k.fillStyle = g; k.fillRect(x - 55, y - 55, 110, 110);
+      }
+    }
+  }
+  function rise() {
+    const l = document.createElement("span"), size = .3 + Math.random() * .7;
+    l.className = "lamp";
+    l.style.cssText = `position:absolute;margin:0;left:${Math.random()*90}%;top:100%;scale:${size}`;
+    sky.append(l);
+    l.animate([{translate:"0 0"}, {translate:`${Math.random()*80-40}px ${-innerHeight-100}px`}],
+      {duration: 14000 - size * 7000}).onfinish = () => l.remove();
+  }
+  document.getElementById("release").addEventListener("click", () => {
+    if (busy) return;
+    busy = true; paint();
+    timers = [setTimeout(() => {
+      sky.style.visibility = "visible";
+      sky.style.transition = "transform 3s ease-in-out";
+      sky.style.transform = "none";
+      main.style.transform = "translateY(60vh)";
+      for (let i = 0; i < 8; i++) rise();
+      timers.push(setInterval(rise, 450));
+    }, 1200), setTimeout(() => text.style.opacity = 1, 4500)];
+  });
+  sky.addEventListener("click", e => {
+    e.stopPropagation();
+    timers.forEach(clearTimeout);
+    sky.style.transition = "transform 2s ease-in-out,visibility 0s 2s";
+    sky.style.transform = "translateY(-100%)";
+    sky.style.visibility = "hidden";
+    main.style.transform = ""; text.style.opacity = 0;
+    setTimeout(() => { sky.querySelectorAll(".lamp").forEach(l => l.remove()); busy = false; }, 2000);
+  });
+})();
+</script>
 </body>
 </html>
