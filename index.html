@@ -181,7 +181,7 @@ function boom() {
   const n = ac.sampleRate, b = ac.createBuffer(1, n, n), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = b; f.type = "lowpass"; f.frequency.value = 900; g.gain.value = .5;
+  s.buffer = b; f.type = "lowpass"; f.frequency.value = 900; g.gain.value = .12;
   s.connect(f).connect(g).connect(ac.destination); s.start();
 }
 const oldBurst = burst;
@@ -189,7 +189,7 @@ burst = () => { oldBurst(); boom(); };
 addEventListener("click", () => {
   ac = new (window.AudioContext || window.webkitAudioContext)();
   const song = new Audio("music.mp3");
-  song.loop = true; song.volume = .5;
+  song.loop = true; song.volume = .8;
   song.play().catch(lofi);
 }, { capture: true, once: true });
 </script>
