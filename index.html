@@ -123,7 +123,7 @@ frame();
 $("env").onclick = e => {
   e.stopPropagation();
   document.body.classList.add("open");
-  $("hint").textContent = "ผมขอไห้คำอวยพรของคุณลอยขึ้นสู่ท้องฟ้าทางช้างเผือก ขอไห้ดาวทุกหมู่ดวงได้ยิน และรับฟัง";
+  $("hint").textContent = "ผมขอให้คำอวยพรของคุณลอยขึ้นสู่ท้องฟ้าทางช้างเผือก ขอให้ดาวทุกหมู่ดวงได้ยิน และรับฟัง";
   if(!calm) for(let i=0;i<6;i++) setTimeout(burst,i*450);
 };
 $("release").onclick = () => {
