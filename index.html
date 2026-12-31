@@ -64,7 +64,7 @@ $("to").textContent = TO; $("msg").textContent = MSG; $("from").textContent = FR
 $("photo").onerror = e => e.target.remove();
 $("photo").src = PHOTO;
 
-const target = new Date("2026-12-31T13:15:00+07:00");
+const target = new Date("2027-01-01T00:00:00+07:00");
 function tick(){
   const s = Math.floor((target - Date.now())/1000);
   $("count").textContent = s > 0
