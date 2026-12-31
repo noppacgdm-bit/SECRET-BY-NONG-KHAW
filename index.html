@@ -154,6 +154,44 @@ setInterval(() => {
     if (++n >= 60) clearInterval(show);
   }, 500);
 }, 500);
+// เพลง lo-fi + เสียงพลุ
+let ac;
+function tone(f, t, len, vol, type = "triangle") {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + .05);
+  g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ac.destination);
+  o.start(t); o.stop(t + len);
+}
+function lofi() {
+  const chords = [[262,330,392,494],[220,262,330,392],[175,220,262,330],[196,247,294,349]];
+  let i = 0;
+  const play = () => {
+    const c = chords[i++ % 4], t = ac.currentTime;
+    c.forEach((f, k) => tone(f, t + k * .06, 3.8, .045));
+    tone(c[0] / 2, t, 3, .09, "sine");
+    [1, 2.5].forEach(d => tone(c[(i + d | 0) % 4] * 2, t + d, 1.2, .025, "sine"));
+  };
+  play(); setInterval(play, 4000);
+}
+function boom() {
+  if (!ac) return;
+  const n = ac.sampleRate, b = ac.createBuffer(1, n, n), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; f.type = "lowpass"; f.frequency.value = 900; g.gain.value = .5;
+  s.connect(f).connect(g).connect(ac.destination); s.start();
+}
+const oldBurst = burst;
+burst = () => { oldBurst(); boom(); };
+addEventListener("click", () => {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const song = new Audio("music.mp3");
+  song.loop = true; song.volume = .5;
+  song.play().catch(lofi);
+}, { capture: true, once: true });
 </script>
 </body>
 </html>
